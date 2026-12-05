@@ -6,6 +6,8 @@ import { auth } from './auth.js';
 import { ApiError } from './lib/errors.js';
 import { registerMeRoutes } from './modules/auth/routes.js';
 import { registerHouseholdRoutes } from './modules/households/routes.js';
+import { registerPantryRoutes } from './modules/pantry/routes.js';
+import { registerProductRoutes } from './modules/products/routes.js';
 
 /**
  * Construye una instancia de Fastify sin escuchar en un puerto.
@@ -24,6 +26,8 @@ export function buildApp(): FastifyInstance {
 
   registerMeRoutes(app);
   registerHouseholdRoutes(app);
+  registerProductRoutes(app);
+  registerPantryRoutes(app);
 
   app.get('/api/v1/health', async () => ({ status: 'ok' }));
 
