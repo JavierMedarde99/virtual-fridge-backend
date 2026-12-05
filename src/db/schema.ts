@@ -11,8 +11,9 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
+import type { Unit } from '../lib/units.js';
+
 export type HouseholdRole = 'owner' | 'member';
-export type Unit = 'g' | 'ml' | 'ud';
 export type PantryLocation = 'fridge' | 'freezer' | 'pantry';
 export type ShoppingSource = 'manual' | 'recipe';
 
