@@ -3,7 +3,9 @@ import { toNodeHandler } from 'better-auth/node';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { ZodError } from 'zod';
 import { auth } from './auth.js';
+import { ApiError } from './lib/errors.js';
 import { registerMeRoutes } from './modules/auth/routes.js';
+import { registerHouseholdRoutes } from './modules/households/routes.js';
 
 /**
  * Construye una instancia de Fastify sin escuchar en un puerto.
@@ -21,10 +23,17 @@ export function buildApp(): FastifyInstance {
   });
 
   registerMeRoutes(app);
+  registerHouseholdRoutes(app);
 
   app.get('/api/v1/health', async () => ({ status: 'ok' }));
 
   app.setErrorHandler((error, request, reply) => {
+    if (error instanceof ApiError) {
+      return reply
+        .code(error.statusCode)
+        .send({ error: { code: error.code, message: error.message } });
+    }
+
     if (error instanceof ZodError) {
       const message = error.issues
         .map((issue) => issue.message)
