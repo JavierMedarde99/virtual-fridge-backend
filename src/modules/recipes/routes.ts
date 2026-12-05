@@ -8,6 +8,7 @@ import {
   unitSchema,
 } from '../../lib/validation.js';
 import { requireSession } from '../../plugins/require-session.js';
+import { previewCook } from './cook.js';
 import {
   createRecipe,
   deleteRecipe,
@@ -40,6 +41,14 @@ const recipeSchema = z.object({
         .min(1, 'El paso no puede estar vacío'),
     )
     .min(1, 'La receta debe tener al menos un paso'),
+});
+
+const cookPreviewSchema = z.object({
+  servings: z
+    .number({ error: 'Las raciones deben ser un número' })
+    .int('Las raciones deben ser un número entero')
+    .positive('Las raciones deben ser mayores que cero')
+    .max(100, 'Las raciones no pueden superar 100'),
 });
 
 export function registerRecipeRoutes(app: FastifyInstance): void {
@@ -75,6 +84,20 @@ export function registerRecipeRoutes(app: FastifyInstance): void {
         throw ApiError.notFound('Receta no encontrada');
       }
       return recipe;
+    },
+  );
+
+  app.post(
+    '/api/v1/recipes/:id/cook-preview',
+    { preHandler: requireSession },
+    async (request) => {
+      const { id } = idParamsSchema.parse(request.params);
+      const { servings } = cookPreviewSchema.parse(request.body);
+      return previewCook({
+        householdId: request.auth.householdId,
+        recipeId: id,
+        servings,
+      });
     },
   );
 
