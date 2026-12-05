@@ -9,7 +9,7 @@ process.env.DATABASE_URL =
   process.env.DATABASE_URL ??
   'postgresql://postgres:postgres@localhost:5432/nevera_test';
 process.env.BETTER_AUTH_SECRET =
-  process.env.BETTER_AUTH_SECRET ?? 'test-secret-nevera-suite';
+  process.env.BETTER_AUTH_SECRET ?? 'test-secret-nevera-suite-0123456789';
 process.env.BETTER_AUTH_URL =
   process.env.BETTER_AUTH_URL ?? 'http://localhost:3000';
 process.env.PORT = process.env.PORT ?? '3000';

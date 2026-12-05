@@ -8,6 +8,13 @@
       "when": 1796488491645,
       "tag": "0000_glossy_wildside",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796488718117,
+      "tag": "0001_hot_wraith",
+      "breakpoints": true
     }
   ]
 }

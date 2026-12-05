@@ -1,12 +1,26 @@
+import type { IncomingMessage } from 'node:http';
+import { toNodeHandler } from 'better-auth/node';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { ZodError } from 'zod';
+import { auth } from './auth.js';
+import { registerMeRoutes } from './modules/auth/routes.js';
 
 /**
  * Construye una instancia de Fastify sin escuchar en un puerto.
- * Registra el endpoint de salud y el manejador central de errores.
+ * Registra Better Auth, el endpoint de salud y el manejador central de errores.
  */
 export function buildApp(): FastifyInstance {
   const app = Fastify({ logger: false });
+
+  // Better Auth necesita el cuerpo tal cual, así que se lo cedemos.
+  app.all('/api/auth/*', async (request, reply) => {
+    reply.hijack();
+    const raw = request.raw as IncomingMessage & { body?: unknown };
+    raw.body = request.body;
+    await toNodeHandler(auth)(request.raw, reply.raw);
+  });
+
+  registerMeRoutes(app);
 
   app.get('/api/v1/health', async () => ({ status: 'ok' }));
 

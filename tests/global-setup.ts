@@ -14,7 +14,7 @@ export default function globalSetup(): void {
     NODE_ENV: 'test',
     DATABASE_URL: databaseUrl,
     BETTER_AUTH_SECRET:
-      process.env.BETTER_AUTH_SECRET ?? 'test-secret-nevera-suite',
+      process.env.BETTER_AUTH_SECRET ?? 'test-secret-nevera-suite-0123456789',
     BETTER_AUTH_URL:
       process.env.BETTER_AUTH_URL ?? 'http://localhost:3000',
   };
