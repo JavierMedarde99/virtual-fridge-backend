@@ -1,6 +1,14 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { ApiError } from '../../lib/errors.js';
+import {
+  amountSchema,
+  expiresOnSchema,
+  idParamsSchema,
+  locationSchema,
+  nameSchema,
+  unitSchema,
+} from '../../lib/validation.js';
 import { requireSession } from '../../plugins/require-session.js';
 import {
   addPantryItem,
@@ -8,29 +16,6 @@ import {
   listPantry,
   updatePantryItem,
 } from './service.js';
-
-const unitSchema = z.enum(['g', 'ml', 'ud'], {
-  error: 'La unidad debe ser g, ml o ud',
-});
-
-const locationSchema = z.enum(['fridge', 'freezer', 'pantry'], {
-  error: 'La ubicación debe ser fridge, freezer o pantry',
-});
-
-const nameSchema = z
-  .string({ error: 'El nombre es obligatorio' })
-  .trim()
-  .min(1, 'El nombre es obligatorio')
-  .max(120, 'El nombre es demasiado largo');
-
-const amountSchema = z
-  .number({ error: 'La cantidad debe ser un número' })
-  .finite('La cantidad debe ser un número finito')
-  .positive('La cantidad debe ser mayor que cero');
-
-const expiresOnSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'La fecha debe tener formato YYYY-MM-DD');
 
 const addPantrySchema = z.object({
   name: nameSchema,
@@ -46,10 +31,6 @@ const updatePantrySchema = z.object({
   unit: unitSchema.optional(),
   location: locationSchema.optional(),
   expiresOn: expiresOnSchema.nullable().optional(),
-});
-
-const idParamsSchema = z.object({
-  id: z.uuid('El identificador no es válido'),
 });
 
 export function registerPantryRoutes(app: FastifyInstance): void {
