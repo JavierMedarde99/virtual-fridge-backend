@@ -1,0 +1,54 @@
+import Fastify, { type FastifyInstance } from 'fastify';
+import { ZodError } from 'zod';
+
+/**
+ * Construye una instancia de Fastify sin escuchar en un puerto.
+ * Registra el endpoint de salud y el manejador central de errores.
+ */
+export function buildApp(): FastifyInstance {
+  const app = Fastify({ logger: false });
+
+  app.get('/api/v1/health', async () => ({ status: 'ok' }));
+
+  app.setErrorHandler((error, request, reply) => {
+    if (error instanceof ZodError) {
+      const message = error.issues
+        .map((issue) => issue.message)
+        .filter(Boolean)
+        .join('; ');
+      return reply.code(400).send({
+        error: { code: 'VALIDATION', message: message || 'Datos inválidos' },
+      });
+    }
+
+    request.log.error(error);
+
+    const maybeStatus =
+      typeof error === 'object' && error !== null
+        ? (error as { statusCode?: unknown }).statusCode
+        : undefined;
+    const statusCode = typeof maybeStatus === 'number' ? maybeStatus : 500;
+    const errorMessage = error instanceof Error ? error.message : '';
+
+    if (statusCode >= 400 && statusCode < 500) {
+      return reply.code(statusCode).send({
+        error: {
+          code: 'VALIDATION',
+          message: errorMessage || 'Datos inválidos',
+        },
+      });
+    }
+
+    return reply.code(500).send({
+      error: { code: 'INTERNAL', message: 'Error interno del servidor' },
+    });
+  });
+
+  app.setNotFoundHandler((_request, reply) => {
+    return reply.code(404).send({
+      error: { code: 'NOT_FOUND', message: 'Recurso no encontrado' },
+    });
+  });
+
+  return app;
+}
