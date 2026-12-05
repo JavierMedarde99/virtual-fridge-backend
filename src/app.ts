@@ -8,6 +8,7 @@ import { registerMeRoutes } from './modules/auth/routes.js';
 import { registerHouseholdRoutes } from './modules/households/routes.js';
 import { registerPantryRoutes } from './modules/pantry/routes.js';
 import { registerProductRoutes } from './modules/products/routes.js';
+import { registerRecipeRoutes } from './modules/recipes/routes.js';
 import { registerShoppingRoutes } from './modules/shopping/routes.js';
 
 /**
@@ -30,6 +31,7 @@ export function buildApp(): FastifyInstance {
   registerProductRoutes(app);
   registerPantryRoutes(app);
   registerShoppingRoutes(app);
+  registerRecipeRoutes(app);
 
   app.get('/api/v1/health', async () => ({ status: 'ok' }));
 

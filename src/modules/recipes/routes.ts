@@ -1,0 +1,111 @@
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import { ApiError } from '../../lib/errors.js';
+import {
+  amountSchema,
+  idParamsSchema,
+  nameSchema,
+  unitSchema,
+} from '../../lib/validation.js';
+import { requireSession } from '../../plugins/require-session.js';
+import {
+  createRecipe,
+  deleteRecipe,
+  getRecipe,
+  listRecipes,
+  updateRecipe,
+} from './service.js';
+
+const ingredientSchema = z.object({
+  name: nameSchema,
+  amount: amountSchema,
+  unit: unitSchema,
+});
+
+const recipeSchema = z.object({
+  name: nameSchema,
+  baseServings: z
+    .number({ error: 'Las raciones deben ser un número' })
+    .int('Las raciones deben ser un número entero')
+    .positive('Las raciones deben ser mayores que cero')
+    .max(100, 'Las raciones no pueden superar 100'),
+  ingredients: z
+    .array(ingredientSchema)
+    .min(1, 'La receta debe tener al menos un ingrediente'),
+  steps: z
+    .array(
+      z
+        .string({ error: 'El paso debe ser texto' })
+        .trim()
+        .min(1, 'El paso no puede estar vacío'),
+    )
+    .min(1, 'La receta debe tener al menos un paso'),
+});
+
+export function registerRecipeRoutes(app: FastifyInstance): void {
+  app.get(
+    '/api/v1/recipes',
+    { preHandler: requireSession },
+    async (request) => {
+      return { recipes: await listRecipes(request.auth.householdId) };
+    },
+  );
+
+  app.post(
+    '/api/v1/recipes',
+    { preHandler: requireSession },
+    async (request, reply) => {
+      const input = recipeSchema.parse(request.body);
+      const recipe = await createRecipe(
+        request.auth.householdId,
+        request.auth.userId,
+        input,
+      );
+      return reply.code(201).send(recipe);
+    },
+  );
+
+  app.get(
+    '/api/v1/recipes/:id',
+    { preHandler: requireSession },
+    async (request) => {
+      const { id } = idParamsSchema.parse(request.params);
+      const recipe = await getRecipe(request.auth.householdId, id);
+      if (!recipe) {
+        throw ApiError.notFound('Receta no encontrada');
+      }
+      return recipe;
+    },
+  );
+
+  app.patch(
+    '/api/v1/recipes/:id',
+    { preHandler: requireSession },
+    async (request) => {
+      const { id } = idParamsSchema.parse(request.params);
+      const input = recipeSchema.parse(request.body);
+      const recipe = await updateRecipe(
+        request.auth.householdId,
+        id,
+        input,
+      );
+      if (!recipe) {
+        throw ApiError.notFound('Receta no encontrada');
+      }
+      return recipe;
+    },
+  );
+
+  app.delete(
+    '/api/v1/recipes/:id',
+    { preHandler: requireSession },
+    async (request, reply) => {
+      const { id } = idParamsSchema.parse(request.params);
+      const deleted = await deleteRecipe(request.auth.householdId, id);
+      if (!deleted) {
+        throw ApiError.notFound('Receta no encontrada');
+      }
+      return reply.code(204).send();
+    },
+  );
+}
