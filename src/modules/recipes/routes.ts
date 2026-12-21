@@ -54,7 +54,10 @@ const cookPreviewSchema = z.object({
 export function registerRecipeRoutes(app: FastifyInstance): void {
   app.get(
     '/api/v1/recipes',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: { tags: ['recipes'], summary: 'Lista las recetas del hogar' },
+    },
     async (request) => {
       return { recipes: await listRecipes(request.auth.householdId) };
     },
@@ -62,7 +65,14 @@ export function registerRecipeRoutes(app: FastifyInstance): void {
 
   app.post(
     '/api/v1/recipes',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['recipes'],
+        summary: 'Crea una receta con ingredientes y pasos',
+        body: recipeSchema,
+      },
+    },
     async (request, reply) => {
       const input = recipeSchema.parse(request.body);
       const recipe = await createRecipe(
@@ -76,7 +86,14 @@ export function registerRecipeRoutes(app: FastifyInstance): void {
 
   app.get(
     '/api/v1/recipes/:id',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['recipes'],
+        summary: 'Devuelve una receta completa',
+        params: idParamsSchema,
+      },
+    },
     async (request) => {
       const { id } = idParamsSchema.parse(request.params);
       const recipe = await getRecipe(request.auth.householdId, id);
@@ -89,7 +106,15 @@ export function registerRecipeRoutes(app: FastifyInstance): void {
 
   app.post(
     '/api/v1/recipes/:id/cook-preview',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['recipes'],
+        summary: 'Calcula los ingredientes que faltan para cocinar',
+        params: idParamsSchema,
+        body: cookPreviewSchema,
+      },
+    },
     async (request) => {
       const { id } = idParamsSchema.parse(request.params);
       const { servings } = cookPreviewSchema.parse(request.body);
@@ -103,7 +128,15 @@ export function registerRecipeRoutes(app: FastifyInstance): void {
 
   app.post(
     '/api/v1/recipes/:id/add-missing-to-list',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['recipes'],
+        summary: 'Añade los ingredientes que faltan a la lista de la compra',
+        params: idParamsSchema,
+        body: cookPreviewSchema,
+      },
+    },
     async (request) => {
       const { id } = idParamsSchema.parse(request.params);
       const { servings } = cookPreviewSchema.parse(request.body);
@@ -118,7 +151,15 @@ export function registerRecipeRoutes(app: FastifyInstance): void {
 
   app.patch(
     '/api/v1/recipes/:id',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['recipes'],
+        summary: 'Reemplaza los datos de una receta',
+        params: idParamsSchema,
+        body: recipeSchema,
+      },
+    },
     async (request) => {
       const { id } = idParamsSchema.parse(request.params);
       const input = recipeSchema.parse(request.body);
@@ -136,7 +177,14 @@ export function registerRecipeRoutes(app: FastifyInstance): void {
 
   app.delete(
     '/api/v1/recipes/:id',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['recipes'],
+        summary: 'Elimina una receta',
+        params: idParamsSchema,
+      },
+    },
     async (request, reply) => {
       const { id } = idParamsSchema.parse(request.params);
       const deleted = await deleteRecipe(request.auth.householdId, id);

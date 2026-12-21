@@ -36,7 +36,10 @@ const updatePantrySchema = z.object({
 export function registerPantryRoutes(app: FastifyInstance): void {
   app.get(
     '/api/v1/pantry',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: { tags: ['pantry'], summary: 'Lista el inventario por ubicación' },
+    },
     async (request) => {
       return listPantry(request.auth.householdId);
     },
@@ -44,7 +47,14 @@ export function registerPantryRoutes(app: FastifyInstance): void {
 
   app.post(
     '/api/v1/pantry',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['pantry'],
+        summary: 'Añade un producto al inventario',
+        body: addPantrySchema,
+      },
+    },
     async (request, reply) => {
       const input = addPantrySchema.parse(request.body);
       const item = await addPantryItem(request.auth.householdId, input);
@@ -54,7 +64,15 @@ export function registerPantryRoutes(app: FastifyInstance): void {
 
   app.patch(
     '/api/v1/pantry/:id',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['pantry'],
+        summary: 'Actualiza un producto del inventario',
+        params: idParamsSchema,
+        body: updatePantrySchema,
+      },
+    },
     async (request) => {
       const { id } = idParamsSchema.parse(request.params);
       const patch = updatePantrySchema.parse(request.body);
@@ -72,7 +90,14 @@ export function registerPantryRoutes(app: FastifyInstance): void {
 
   app.delete(
     '/api/v1/pantry/:id',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['pantry'],
+        summary: 'Elimina un producto del inventario',
+        params: idParamsSchema,
+      },
+    },
     async (request, reply) => {
       const { id } = idParamsSchema.parse(request.params);
       const deleted = await deletePantryItem(

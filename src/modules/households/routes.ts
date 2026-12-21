@@ -15,7 +15,14 @@ const joinSchema = z.object({
 export function registerHouseholdRoutes(app: FastifyInstance): void {
   app.post(
     '/api/v1/households/invites',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['households'],
+        summary: 'Genera una invitación para unirse al hogar',
+        body: inviteSchema,
+      },
+    },
     async (request, reply) => {
       if (request.auth.role !== 'owner') {
         throw ApiError.forbidden(
@@ -30,7 +37,14 @@ export function registerHouseholdRoutes(app: FastifyInstance): void {
 
   app.post(
     '/api/v1/households/join',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['households'],
+        summary: 'Se une a un hogar con un token de invitación',
+        body: joinSchema,
+      },
+    },
     async (request) => {
       const { token } = joinSchema.parse(request.body);
       return joinHousehold(token, request.auth.userId);
@@ -39,7 +53,13 @@ export function registerHouseholdRoutes(app: FastifyInstance): void {
 
   app.get(
     '/api/v1/households/members',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['households'],
+        summary: 'Lista los miembros del hogar',
+      },
+    },
     async (request) => {
       return { members: await listMembers(request.auth.householdId) };
     },

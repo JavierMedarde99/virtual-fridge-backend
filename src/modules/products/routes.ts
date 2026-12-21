@@ -10,7 +10,14 @@ const querySchema = z.object({
 export function registerProductRoutes(app: FastifyInstance): void {
   app.get(
     '/api/v1/products',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['products'],
+        summary: 'Busca productos del hogar por nombre',
+        querystring: querySchema,
+      },
+    },
     async (request) => {
       const { q } = querySchema.parse(request.query);
       return {

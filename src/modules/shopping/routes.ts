@@ -30,7 +30,13 @@ const updateSchema = z.object({
 export function registerShoppingRoutes(app: FastifyInstance): void {
   app.get(
     '/api/v1/shopping',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['shopping'],
+        summary: 'Lista pendientes y comprados recientes',
+      },
+    },
     async (request) => {
       return listShopping(request.auth.householdId);
     },
@@ -38,7 +44,14 @@ export function registerShoppingRoutes(app: FastifyInstance): void {
 
   app.post(
     '/api/v1/shopping',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['shopping'],
+        summary: 'Añade una línea manual a la lista de la compra',
+        body: addSchema,
+      },
+    },
     async (request, reply) => {
       const input = addSchema.parse(request.body);
       const line = await addShoppingLine(
@@ -52,7 +65,15 @@ export function registerShoppingRoutes(app: FastifyInstance): void {
 
   app.patch(
     '/api/v1/shopping/:id',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['shopping'],
+        summary: 'Actualiza cantidad o unidad de una línea',
+        params: idParamsSchema,
+        body: updateSchema,
+      },
+    },
     async (request) => {
       const { id } = idParamsSchema.parse(request.params);
       const patch = updateSchema.parse(request.body);
@@ -70,7 +91,14 @@ export function registerShoppingRoutes(app: FastifyInstance): void {
 
   app.delete(
     '/api/v1/shopping/:id',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['shopping'],
+        summary: 'Elimina una línea de la lista de la compra',
+        params: idParamsSchema,
+      },
+    },
     async (request, reply) => {
       const { id } = idParamsSchema.parse(request.params);
       const deleted = await deleteShoppingLine(
@@ -86,7 +114,14 @@ export function registerShoppingRoutes(app: FastifyInstance): void {
 
   app.post(
     '/api/v1/shopping/:id/check',
-    { preHandler: requireSession },
+    {
+      preHandler: requireSession,
+      schema: {
+        tags: ['shopping'],
+        summary: 'Marca una línea como comprada y la mueve al inventario',
+        params: idParamsSchema,
+      },
+    },
     async (request) => {
       const { id } = idParamsSchema.parse(request.params);
       const item = await checkShoppingLine(request.auth.householdId, id);

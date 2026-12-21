@@ -1,6 +1,13 @@
 import type { IncomingMessage } from 'node:http';
+import swagger from '@fastify/swagger';
+import swaggerUi from '@fastify/swagger-ui';
 import { toNodeHandler } from 'better-auth/node';
 import Fastify, { type FastifyInstance } from 'fastify';
+import {
+  jsonSchemaTransform,
+  serializerCompiler,
+  validatorCompiler,
+} from 'fastify-type-provider-zod';
 import { ZodError } from 'zod';
 import { auth } from './auth.js';
 import { ApiError } from './lib/errors.js';
@@ -18,22 +25,30 @@ import { registerShoppingRoutes } from './modules/shopping/routes.js';
 export function buildApp(): FastifyInstance {
   const app = Fastify({ logger: false });
 
-  // Better Auth necesita el cuerpo tal cual, así que se lo cedemos.
-  app.all('/api/auth/*', async (request, reply) => {
-    reply.hijack();
-    const raw = request.raw as IncomingMessage & { body?: unknown };
-    raw.body = request.body;
-    await toNodeHandler(auth)(request.raw, reply.raw);
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+
+  app.register(swagger, {
+    openapi: {
+      openapi: '3.1.0',
+      info: {
+        title: 'Nevera API',
+        description:
+          'API REST de Nevera: inventario, lista de la compra y recetario.',
+        version: '1.0.0',
+      },
+      servers: [{ url: 'http://localhost:3000' }],
+    },
+    transform: jsonSchemaTransform,
   });
 
-  registerMeRoutes(app);
-  registerHouseholdRoutes(app);
-  registerProductRoutes(app);
-  registerPantryRoutes(app);
-  registerShoppingRoutes(app);
-  registerRecipeRoutes(app);
-
-  app.get('/api/v1/health', async () => ({ status: 'ok' }));
+  app.register(swaggerUi, {
+    routePrefix: '/docs',
+    uiConfig: {
+      docExpansion: 'list',
+      deepLinking: false,
+    },
+  });
 
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof ApiError) {
@@ -79,6 +94,31 @@ export function buildApp(): FastifyInstance {
     return reply.code(404).send({
       error: { code: 'NOT_FOUND', message: 'Recurso no encontrado' },
     });
+  });
+
+  // Las rutas se registran en un plugin para que carguen después de Swagger y
+  // queden documentadas en el OpenAPI.
+  app.register(async (instance) => {
+    // Better Auth necesita el cuerpo tal cual, así que se lo cedemos.
+    instance.all('/api/auth/*', async (request, reply) => {
+      reply.hijack();
+      const raw = request.raw as IncomingMessage & { body?: unknown };
+      raw.body = request.body;
+      await toNodeHandler(auth)(request.raw, reply.raw);
+    });
+
+    registerMeRoutes(instance);
+    registerHouseholdRoutes(instance);
+    registerProductRoutes(instance);
+    registerPantryRoutes(instance);
+    registerShoppingRoutes(instance);
+    registerRecipeRoutes(instance);
+
+    instance.get(
+      '/api/v1/health',
+      { schema: { tags: ['health'], summary: 'Comprueba que la API responde' } },
+      async () => ({ status: 'ok' }),
+    );
   });
 
   return app;
