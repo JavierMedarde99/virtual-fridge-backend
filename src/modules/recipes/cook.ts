@@ -1,6 +1,6 @@
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { db } from '../../db/client.js';
-import { pantryItems, products } from '../../db/schema.js';
+import { pantryItems, products, shoppingListItems } from '../../db/schema.js';
 import { ApiError } from '../../lib/errors.js';
 import { normalizeName } from '../../lib/normalize.js';
 import {
@@ -9,6 +9,7 @@ import {
   type Unit,
   type UnitFamily,
 } from '../../lib/units.js';
+import { findOrCreateProduct } from '../products/service.js';
 import { getRecipe } from './service.js';
 
 export interface Amount {
@@ -119,4 +120,115 @@ export async function previewCook({
   });
 
   return { servings, ingredients };
+}
+
+export interface AddedShoppingLine {
+  name: string;
+  amount: number;
+  unit: Unit;
+  merged: boolean;
+}
+
+export interface AddMissingInput {
+  householdId: string;
+  recipeId: string;
+  servings: number;
+  userId: string;
+}
+
+/**
+ * Añade a la lista de la compra solo los ingredientes que faltan. Si ya hay
+ * una línea pendiente del mismo producto y unidad, suma la cantidad en vez de
+ * duplicarla; si la unidad es de otra familia, crea una línea separada.
+ */
+export async function addMissingToShopping({
+  householdId,
+  recipeId,
+  servings,
+  userId,
+}: AddMissingInput): Promise<{ added: AddedShoppingLine[] }> {
+  const preview = await previewCook({ householdId, recipeId, servings });
+  const missing = preview.ingredients.filter(
+    (ingredient) => ingredient.missing !== null,
+  );
+
+  if (missing.length === 0) {
+    return { added: [] };
+  }
+
+  const resolved = await Promise.all(
+    missing.map(async (ingredient) => ({
+      ingredient,
+      product: await findOrCreateProduct(householdId, ingredient.name),
+    })),
+  );
+
+  const added = await db.transaction(async (tx) => {
+    const result: AddedShoppingLine[] = [];
+
+    for (const { ingredient, product } of resolved) {
+      const amount = ingredient.missing?.amount;
+      const unit = ingredient.missing?.unit;
+
+      if (amount === undefined || unit === undefined) {
+        continue;
+      }
+
+      const pending = await tx
+        .select({
+          id: shoppingListItems.id,
+          amount: shoppingListItems.amount,
+          unit: shoppingListItems.unit,
+        })
+        .from(shoppingListItems)
+        .where(
+          and(
+            eq(shoppingListItems.householdId, householdId),
+            eq(shoppingListItems.productId, product.id),
+            isNull(shoppingListItems.checkedAt),
+          ),
+        )
+        .for('update');
+
+      const sameFamily = pending.find(
+        (line) => unitFamily(line.unit) === unitFamily(unit),
+      );
+
+      if (sameFamily) {
+        const total = round2(Number(sameFamily.amount) + amount);
+        await tx
+          .update(shoppingListItems)
+          .set({ amount: String(total) })
+          .where(eq(shoppingListItems.id, sameFamily.id));
+
+        result.push({
+          name: ingredient.name,
+          amount: total,
+          unit,
+          merged: true,
+        });
+        continue;
+      }
+
+      await tx.insert(shoppingListItems).values({
+        householdId,
+        productId: product.id,
+        amount: String(amount),
+        unit,
+        source: 'recipe',
+        addedBy: userId,
+      });
+
+      result.push({
+        name: ingredient.name,
+        amount,
+        unit,
+        merged: false,
+      });
+    }
+
+    return result;
+  });
+
+  return { added };
 }

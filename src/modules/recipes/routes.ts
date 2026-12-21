@@ -8,7 +8,7 @@ import {
   unitSchema,
 } from '../../lib/validation.js';
 import { requireSession } from '../../plugins/require-session.js';
-import { previewCook } from './cook.js';
+import { addMissingToShopping, previewCook } from './cook.js';
 import {
   createRecipe,
   deleteRecipe,
@@ -97,6 +97,21 @@ export function registerRecipeRoutes(app: FastifyInstance): void {
         householdId: request.auth.householdId,
         recipeId: id,
         servings,
+      });
+    },
+  );
+
+  app.post(
+    '/api/v1/recipes/:id/add-missing-to-list',
+    { preHandler: requireSession },
+    async (request) => {
+      const { id } = idParamsSchema.parse(request.params);
+      const { servings } = cookPreviewSchema.parse(request.body);
+      return addMissingToShopping({
+        householdId: request.auth.householdId,
+        recipeId: id,
+        servings,
+        userId: request.auth.userId,
       });
     },
   );
