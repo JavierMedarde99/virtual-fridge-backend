@@ -27,4 +27,16 @@ describe('auth', () => {
     expect(res.json().error.code).toBe('UNAUTHORIZED');
     await app.close();
   });
+
+  it('responde 401 sin sesión antes de validar el cuerpo', async () => {
+    const app = buildApp();
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/pantry',
+      payload: { name: '', amount: -1, unit: 'kg' },
+    });
+    expect(res.statusCode).toBe(401);
+    expect(res.json().error.code).toBe('UNAUTHORIZED');
+    await app.close();
+  });
 });

@@ -31,7 +31,7 @@ export function registerShoppingRoutes(app: FastifyInstance): void {
   app.get(
     '/api/v1/shopping',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['shopping'],
         summary: 'Lista pendientes y comprados recientes',
@@ -45,7 +45,7 @@ export function registerShoppingRoutes(app: FastifyInstance): void {
   app.post(
     '/api/v1/shopping',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['shopping'],
         summary: 'Añade una línea manual a la lista de la compra',
@@ -66,7 +66,7 @@ export function registerShoppingRoutes(app: FastifyInstance): void {
   app.patch(
     '/api/v1/shopping/:id',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['shopping'],
         summary: 'Actualiza cantidad o unidad de una línea',
@@ -92,7 +92,7 @@ export function registerShoppingRoutes(app: FastifyInstance): void {
   app.delete(
     '/api/v1/shopping/:id',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['shopping'],
         summary: 'Elimina una línea de la lista de la compra',
@@ -115,7 +115,7 @@ export function registerShoppingRoutes(app: FastifyInstance): void {
   app.post(
     '/api/v1/shopping/:id/check',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['shopping'],
         summary: 'Marca una línea como comprada y la mueve al inventario',

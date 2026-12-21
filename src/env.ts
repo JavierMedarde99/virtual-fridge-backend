@@ -20,6 +20,10 @@ const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'test', 'production'])
     .default('development'),
+  CORS_ORIGIN: z
+    .string()
+    .url('CORS_ORIGIN debe ser una URL válida')
+    .default('http://localhost:5173'),
   TEST_DATABASE_URL: z.string().min(1).optional(),
 });
 

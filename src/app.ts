@@ -1,4 +1,5 @@
 import type { IncomingMessage } from 'node:http';
+import cors from '@fastify/cors';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import { toNodeHandler } from 'better-auth/node';
@@ -10,6 +11,7 @@ import {
 } from 'fastify-type-provider-zod';
 import { ZodError } from 'zod';
 import { auth } from './auth.js';
+import { env } from './env.js';
 import { ApiError } from './lib/errors.js';
 import { registerMeRoutes } from './modules/auth/routes.js';
 import { registerHouseholdRoutes } from './modules/households/routes.js';
@@ -27,6 +29,11 @@ export function buildApp(): FastifyInstance {
 
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
+
+  app.register(cors, {
+    origin: env.CORS_ORIGIN,
+    credentials: true,
+  });
 
   app.register(swagger, {
     openapi: {

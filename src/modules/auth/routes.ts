@@ -8,7 +8,7 @@ export function registerMeRoutes(app: FastifyInstance): void {
   app.get(
     '/api/v1/me',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['auth'],
         summary: 'Devuelve el usuario, el hogar y el rol actuales',

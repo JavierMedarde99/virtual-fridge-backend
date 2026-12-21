@@ -11,7 +11,7 @@ export function registerProductRoutes(app: FastifyInstance): void {
   app.get(
     '/api/v1/products',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['products'],
         summary: 'Busca productos del hogar por nombre',

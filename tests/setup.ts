@@ -13,6 +13,8 @@ process.env.BETTER_AUTH_SECRET =
 process.env.BETTER_AUTH_URL =
   process.env.BETTER_AUTH_URL ?? 'http://localhost:3000';
 process.env.PORT = process.env.PORT ?? '3000';
+process.env.CORS_ORIGIN =
+  process.env.CORS_ORIGIN ?? 'http://localhost:5173';
 
 let dbModule: typeof import('../src/db/client.js') | undefined;
 

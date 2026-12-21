@@ -16,7 +16,7 @@ export function registerHouseholdRoutes(app: FastifyInstance): void {
   app.post(
     '/api/v1/households/invites',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['households'],
         summary: 'Genera una invitación para unirse al hogar',
@@ -38,7 +38,7 @@ export function registerHouseholdRoutes(app: FastifyInstance): void {
   app.post(
     '/api/v1/households/join',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['households'],
         summary: 'Se une a un hogar con un token de invitación',
@@ -54,7 +54,7 @@ export function registerHouseholdRoutes(app: FastifyInstance): void {
   app.get(
     '/api/v1/households/members',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['households'],
         summary: 'Lista los miembros del hogar',

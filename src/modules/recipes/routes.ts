@@ -55,7 +55,7 @@ export function registerRecipeRoutes(app: FastifyInstance): void {
   app.get(
     '/api/v1/recipes',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: { tags: ['recipes'], summary: 'Lista las recetas del hogar' },
     },
     async (request) => {
@@ -66,7 +66,7 @@ export function registerRecipeRoutes(app: FastifyInstance): void {
   app.post(
     '/api/v1/recipes',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['recipes'],
         summary: 'Crea una receta con ingredientes y pasos',
@@ -87,7 +87,7 @@ export function registerRecipeRoutes(app: FastifyInstance): void {
   app.get(
     '/api/v1/recipes/:id',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['recipes'],
         summary: 'Devuelve una receta completa',
@@ -107,7 +107,7 @@ export function registerRecipeRoutes(app: FastifyInstance): void {
   app.post(
     '/api/v1/recipes/:id/cook-preview',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['recipes'],
         summary: 'Calcula los ingredientes que faltan para cocinar',
@@ -129,7 +129,7 @@ export function registerRecipeRoutes(app: FastifyInstance): void {
   app.post(
     '/api/v1/recipes/:id/add-missing-to-list',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['recipes'],
         summary: 'Añade los ingredientes que faltan a la lista de la compra',
@@ -152,7 +152,7 @@ export function registerRecipeRoutes(app: FastifyInstance): void {
   app.patch(
     '/api/v1/recipes/:id',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['recipes'],
         summary: 'Reemplaza los datos de una receta',
@@ -178,7 +178,7 @@ export function registerRecipeRoutes(app: FastifyInstance): void {
   app.delete(
     '/api/v1/recipes/:id',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['recipes'],
         summary: 'Elimina una receta',

@@ -37,7 +37,7 @@ export function registerPantryRoutes(app: FastifyInstance): void {
   app.get(
     '/api/v1/pantry',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: { tags: ['pantry'], summary: 'Lista el inventario por ubicación' },
     },
     async (request) => {
@@ -48,7 +48,7 @@ export function registerPantryRoutes(app: FastifyInstance): void {
   app.post(
     '/api/v1/pantry',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['pantry'],
         summary: 'Añade un producto al inventario',
@@ -65,7 +65,7 @@ export function registerPantryRoutes(app: FastifyInstance): void {
   app.patch(
     '/api/v1/pantry/:id',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['pantry'],
         summary: 'Actualiza un producto del inventario',
@@ -91,7 +91,7 @@ export function registerPantryRoutes(app: FastifyInstance): void {
   app.delete(
     '/api/v1/pantry/:id',
     {
-      preHandler: requireSession,
+      preValidation: requireSession,
       schema: {
         tags: ['pantry'],
         summary: 'Elimina un producto del inventario',
