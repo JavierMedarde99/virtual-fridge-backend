@@ -39,4 +39,25 @@ describe('auth', () => {
     expect(res.json().error.code).toBe('UNAUTHORIZED');
     await app.close();
   });
+
+  it('acepta el origen del frontend y añade cabeceras CORS a la respuesta real', async () => {
+    const app = buildApp();
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/auth/sign-up/email',
+      headers: { origin: 'http://localhost:5173' },
+      payload: {
+        email: 'origen@example.com',
+        password: 'secreto123',
+        name: 'Origen',
+      },
+    });
+    expect([200, 201]).toContain(res.statusCode);
+    expect(res.headers['access-control-allow-origin']).toBe(
+      'http://localhost:5173',
+    );
+    expect(res.headers['access-control-allow-credentials']).toBe('true');
+    expect(String(res.headers.vary ?? '')).toContain('Origin');
+    await app.close();
+  });
 });

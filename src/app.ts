@@ -109,6 +109,9 @@ export function buildApp(): FastifyInstance {
     // Better Auth necesita el cuerpo tal cual, así que se lo cedemos.
     instance.all('/api/auth/*', async (request, reply) => {
       reply.hijack();
+      reply.raw.setHeader('Access-Control-Allow-Origin', env.CORS_ORIGIN);
+      reply.raw.setHeader('Access-Control-Allow-Credentials', 'true');
+      reply.raw.setHeader('Vary', 'Origin');
       const raw = request.raw as IncomingMessage & { body?: unknown };
       raw.body = request.body;
       await toNodeHandler(auth)(request.raw, reply.raw);
